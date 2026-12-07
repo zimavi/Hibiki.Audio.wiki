@@ -52,4 +52,20 @@ Each seek reopens the file and decodes a little before the target, so **the file
 
 ## Damaged files
 
-Damaged packets are skipped. After 50 in a row, or a read error, decoding fails and the engine goes to `Faulted`.
+Damaged packets are skipped. After 50 in a row, or a read error, decoding fails and the engine goes to `Faulted`. A
+file whose beginning is destroyed may not open at all, and `OpenAsync` throws.
+
+- What is lost is left out, not filled with silence. The position runs behind by that much until the next seek, and the
+  file ends before its stated length.
+- How much is lost depends on the format. With about 0.6 s of a 30-second file overwritten, most lost about that much,
+  Ogg Vorbis and Opus about 2 s and Musepack almost 7 s. WAV and AIFF lose nothing: the damage is heard as noise.
+- A seek past the damage is still exact, except in MP3, raw AAC and WavPack, where it can land later by up to about as
+  much as was lost.
+- A long stretch of damage either ends the file early or goes to `Faulted`, depending on the format.
+
+A cut-off file plays up to the cut and ends normally (`Ended`). Two kinds do not:
+
+- An `.m4a` with its index at the end, as many encoders write it, does not open. With the index at the front
+  (`-movflags +faststart` in FFmpeg) it plays up to the cut.
+- A cut-off Musepack file plays nothing, because of a bug in FFmpeg. Damage in the middle of one may also end it
+  there.
