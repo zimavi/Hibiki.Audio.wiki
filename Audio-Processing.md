@@ -104,6 +104,42 @@ towards it inside the block, so that it does not click.
 `GainProcessor(gain)` and `BalanceProcessor(balance)` in `Hibiki.Audio.Processors`. Their `Gain` and `Balance` can be
 set from any thread. Balance only acts on stereo.
 
+### Parametric equalizer
+
+`ParametricEqualizer` is newer than 0.1.0-alpha.1: for now it needs a source build.
+
+```csharp
+var equalizer = new ParametricEqualizer
+{
+    Bands =
+    [
+        new EqualizerBand(EqualizerFilterType.HighPass, 30, Slope: 24),
+        new EqualizerBand(EqualizerFilterType.LowShelf, 100, GainDb: 3),
+        new EqualizerBand(EqualizerFilterType.Peak, 2500, GainDb: -2, Q: 1.4),
+    ],
+};
+engine.Pipeline.Register(AudioPipelineStage.Character, equalizer);
+```
+
+Up to 32 bands, applied alike to every channel. Setting `Bands` replaces the whole list, from any thread, and the change
+is spread over one block.
+
+| Type | `GainDb` | `Q` | `Slope` |
+|---|---|---|---|
+| `Peak` | yes | width, higher is narrower | |
+| `LowShelf`, `HighShelf` | yes | shape of the transition | |
+| `LowPass`, `HighPass` | | resonance at the corner; the default is flat | 12, 24, 36 or 48 dB per octave |
+| `Notch` | | width, higher is narrower | |
+
+Gain is -60 to 60 dB and Q 0.01 to 100. A band with `Enabled: false`, or at or above half the sample rate, does nothing.
+
+**Preamp.** `AutoPreamp` is on by default: it turns the audio down by the highest point of the combined curve, and never
+up. `PreampDb` is added on top. The automatic part is exact for steady tones; transients can overshoot it, and the
+engine's limiter catches those.
+
+**Drawing the curve.** `GetResponseDb(frequency, sampleRate)` gives what the bands do at a frequency, without the preamp,
+and `GetPreampDb(sampleRate)` the preamp applied. Use `engine.Format.SampleRate`.
+
 ## Changing several things at once
 
 ```csharp
