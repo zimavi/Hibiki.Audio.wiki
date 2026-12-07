@@ -33,6 +33,10 @@ A command that makes no sense (play with nothing open) throws `InvalidOperationE
 If `OpenAsync` fails, the engine stays `Closed` and throws what the decoder threw: `FileNotFoundException`,
 `IOException` for a file or [[stream|Custom Sources and Backends]] it cannot read.
 
+To give up on a slow open, cancel the token you passed: `OpenAsync` throws `OperationCanceledException` and the engine is
+`Closed`, with whatever was open before gone too. A read already under way has to return first. Cancelling while
+`OpenAsync` is still waiting for an earlier command changes nothing.
+
 ## States
 
 ```

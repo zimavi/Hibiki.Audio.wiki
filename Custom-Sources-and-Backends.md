@@ -58,7 +58,8 @@ The rules a decoder has to keep:
 The engine knows its backends only through the interfaces in `Hibiki.Audio.Backends`.
 
 **Decoder backend** (`IAudioDecoderBackend`): turns a file or stream source into an `IAudioDecoder`. Register it with
-`UseDecoder`.
+`UseDecoder`. `Open` gets the token given to `OpenAsync`, so stop part-way if you can. A `FromDecoder` factory gets none:
+capture your own if it is slow.
 
 **Output backend** (`IAudioOutputBackend`): lists devices and opens an `IAudioOutputDevice`, which calls
 `IAudioRenderer.Render` on its audio thread to get audio. Register it with `UseOutput`. Two things matter:
@@ -85,4 +86,5 @@ await engine.OpenAsync(AudioSource.FromStream(File.OpenRead("song.flac")));
 - If the stream throws, that is a failure and not the end: `OpenAsync` throws, or the engine goes to `Faulted`, with an
   `IOException` whose inner exception is the stream's.
 - Only the engine's ring of decoded audio (half a second by default) is read ahead, so a slow stream is heard as gaps.
-  While a `Read` is blocked, seek, stop and close wait for it: give network streams a timeout.
+  While a `Read` is blocked, seek, stop, close and a cancelled `OpenAsync` wait for it: give network streams a
+  timeout.
