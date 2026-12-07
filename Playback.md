@@ -31,7 +31,7 @@ Commands run one at a time, in the order you call them. Asking for what already 
 A command that makes no sense (play with nothing open) throws `InvalidOperationException`.
 
 If `OpenAsync` fails, the engine stays `Closed` and throws what the decoder threw: `FileNotFoundException`,
-`IOException` for a file it cannot read, `NotSupportedException` for a stream.
+`IOException` for a file or [[stream|Custom Sources and Backends]] it cannot read.
 
 ## States
 

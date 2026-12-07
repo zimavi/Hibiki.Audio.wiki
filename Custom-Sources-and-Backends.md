@@ -69,5 +69,20 @@ The engine knows its backends only through the interfaces in `Hibiki.Audio.Backe
 
 ## Streams
 
-`AudioSource.FromStream` exists, but the FFmpeg backend does not support it yet and `OpenAsync` throws
-`NotSupportedException`. A backend of your own can accept streams.
+The engine can play any readable .NET `Stream`:
+
+```csharp
+await engine.OpenAsync(AudioSource.FromStream(File.OpenRead("song.flac")));
+```
+
+- The stream is read from where it is when opened, on the engine's decoder thread. A source made with `FromStream` can
+  be opened once.
+- The engine disposes the stream when done with it, and also when `OpenAsync` fails. `leaveOpen: true` keeps it yours.
+- A stream that can seek behaves like a file. An MP3 without a Xing or VBRI header, raw AAC and Musepack are read
+  through when opened, to find their length: over a network that means fetching all of it first.
+- A stream that cannot seek plays once through: `CanSeek` is false, `StopAsync` closes it and `Duration` may be null.
+  Musepack and an `.m4a` with its index at the end cannot be played this way, and `OpenAsync` throws.
+- If the stream throws, that is a failure and not the end: `OpenAsync` throws, or the engine goes to `Faulted`, with an
+  `IOException` whose inner exception is the stream's.
+- Only the engine's ring of decoded audio (half a second by default) is read ahead, so a slow stream is heard as gaps.
+  While a `Read` is blocked, seek, stop and close wait for it: give network streams a timeout.

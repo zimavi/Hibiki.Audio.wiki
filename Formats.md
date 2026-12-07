@@ -1,5 +1,5 @@
 Decoding uses Hibiki's own build of FFmpeg, with audio demuxers and decoders only. It has no network access and no
-playlist formats: the only thing it can open is a file.
+playlist formats: it opens files, and [[streams|Custom Sources and Backends]] you hand it.
 
 ## What it decodes
 

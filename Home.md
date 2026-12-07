@@ -22,11 +22,11 @@ The API may change. Nothing is published as a package, so you use it from source
 
 | Works | Not yet |
 |---|---|
-| Playing files: play, pause, stop, seek, volume | Playing a managed `Stream` |
-| Processors, callbacks and taps, changed while playing | Choosing another output device while running |
-| Your own decoder as a source | NuGet packages |
-| Choosing the output device when the engine is built | Gapless playback, crossfade |
-| Carrying on when the output device changes or is lost | Playback speed, equalizer |
+| Playing files and .NET streams: play, pause, stop, seek, volume | Choosing another output device while running |
+| Processors, callbacks and taps, changed while playing | NuGet packages |
+| Your own decoder as a source | Gapless playback, crossfade |
+| Choosing the output device when the engine is built | Playback speed, equalizer |
+| Carrying on when the output device changes or is lost | |
 | Diagnostics | |
 
 Platforms are **win-x64** and **linux-x64**. Tests run against a virtual device and miniaudio's silent null device, so
