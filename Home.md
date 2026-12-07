@@ -19,7 +19,7 @@ source → decoder thread → ring buffer → your processors → safety stage �
 
 ## Status: early
 
-The API may change. NuGet packages are prepared for the prerelease; see [[Getting Started]] for installation when available, or build from source.
+The API may change. Prerelease packages are on NuGet; see [[Getting Started]] to install them, or build from source.
 
 | Works | Not yet |
 |---|---|

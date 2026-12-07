@@ -1,8 +1,8 @@
 ## Install from NuGet
 
 Requires .NET 10 and one of win-x64, linux-x64 (glibc 2.35+) or osx-arm64
-(Apple Silicon, macOS 15+). When the prerelease is available on
-[NuGet.org](https://www.nuget.org/packages/Hibiki.Audio.Full), add the Full package:
+(Apple Silicon, macOS 15+). Add the Full package from
+[NuGet.org](https://www.nuget.org/packages/Hibiki.Audio.Full):
 
 ```bash
 dotnet add package Hibiki.Audio.Full --prerelease
@@ -13,9 +13,6 @@ libraries transitively. You do not need CMake, FFmpeg development headers or a
 native compiler to use the normal JIT library. NativeAOT publishing requires the
 platform's NativeAOT toolchain. If you only use part of Hibiki, see
 [[Packaging and Releasing]] for the individual packages.
-
-Before the first publication, either build from source as below or download the
-packages from a successful CI run.
 
 ## Build from source
 

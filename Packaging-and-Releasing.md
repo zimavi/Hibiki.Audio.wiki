@@ -2,7 +2,7 @@
 
 For most applications, use the Full meta-package. It aggregates the default
 decoder and output backend without containing a managed assembly of its own.
-Once the prerelease is published, install it with:
+Install it with:
 
 ```bash
 dotnet add package Hibiki.Audio.Full --prerelease
@@ -43,7 +43,7 @@ managed code assemblies.
 ## Versions
 
 Four managed packages share the root version.txt. The two native packages
-have independent version.txt files. The initial planned version of each package
+have independent version.txt files. The first release of each package
 is 0.1.0-alpha.1. A managed-only update can keep the native package versions
 unchanged. Release CI will then download and test the exact published native
 packages rather than publish rebuilt binaries under an existing version.
