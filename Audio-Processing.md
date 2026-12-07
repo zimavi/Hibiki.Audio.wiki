@@ -84,6 +84,18 @@ var lowPass = engine.Pipeline.Register(AudioPipelineStage.Character, new LowPass
 longer reach it. Do not dispose it yourself, and register an instance only once. If `Register` throws, it is still
 yours.
 
+**Registering warms the processor up.** After `Prepare`, and still on your thread, `Register` calls `Process` once with a
+full block of silence and then `Reset`. This gets the code compiled before the audio thread needs it. What this asks of a
+processor:
+
+- `Reset` leaves no trace of the silent block.
+- Anything `Process` reports to the outside (a counter, a meter) will have seen one block that was not audio. Its
+  `StreamGeneration` is 0, which no real block has.
+- If `Process` or `Reset` throws here, `Register` throws and nothing is registered.
+
+Code the silent block does not reach, such as a branch for loud samples only, is still compiled when it first runs.
+Callbacks and taps are not warmed up: they have no `Reset`.
+
 To change a parameter while playing, set a property that `Process` reads (a `volatile float`, for instance) and ramp
 towards it inside the block, so that it does not click.
 
@@ -155,7 +167,8 @@ Callbacks, `Process`, `Reset` and taps must **not allocate, lock, wait, do I/O o
 long, and everything has to finish well within it. Watch for hidden allocations: LINQ, closures made inside the
 callback, string formatting, boxing.
 
-The first call of your code may be compiled just in time on the audio thread, which can make that one callback slow.
+The first call of a callback or tap may be compiled just in time on the audio thread, which can make that one block slow.
+Processors are warmed up when registered, see above.
 
 ## When something throws
 
