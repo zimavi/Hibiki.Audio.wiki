@@ -8,28 +8,29 @@ source → decoder thread → ring buffer → your processors → safety stage �
 
 ## Pages
 
-- [[Getting Started]]: build it and play a file.
+- [[Getting Started]]: install it from NuGet or build it and play a file.
 - [[Playback]]: the engine, its states, positions, events and devices.
 - [[Audio Processing]]: effects, analysis taps and the rules of the audio thread.
 - [[Formats]]: what it decodes and how exact it is.
 - [[Custom Sources and Backends]]: generated audio, your own decoder or output.
 - [[Dropouts and Latency]]: buffer settings, diagnostics and the garbage collector.
 - [[Native Libraries and Licensing]]: what gets built, and what shipping it asks of you.
+- [[Packaging and Releasing]]: package selection, versions and release assets.
 
 ## Status: early
 
-The API may change. Nothing is published as a package, so you use it from source.
+The API may change. NuGet packages are prepared for the prerelease; see [[Getting Started]] for installation when available, or build from source.
 
 | Works | Not yet |
 |---|---|
-| Playing files and .NET streams: play, pause, stop, seek, volume | NuGet packages |
-| Processors, callbacks and taps, changed while playing | Gapless playback, crossfade |
-| Your own decoder as a source | Playback speed, equalizer |
+| Playing files and .NET streams: play, pause, stop, seek, volume | Gapless playback, crossfade |
+| Processors, callbacks and taps, changed while playing | Playback speed, equalizer |
+| Your own decoder as a source | |
 | Choosing the output device, also while playing | |
 | Carrying on when the output device changes or is lost | |
 | Diagnostics | |
 
-Platforms are **win-x64** and **linux-x64**. Tests run against a virtual device and miniaudio's silent null device, so
-they say nothing about how it sounds on your hardware.
+Supported targets are **win-x64**, **linux-x64** (glibc 2.35+) and **osx-arm64** (Apple Silicon, macOS 15+).
+CI uses virtual and silent null devices, so automated tests do not establish audio quality on your hardware.
 
 Licensed under Apache-2.0. The native FFmpeg libraries are LGPL; see [[Native Libraries and Licensing]].
