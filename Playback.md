@@ -1,0 +1,116 @@
+One `AudioEngine` plays one source at a time through one output device.
+
+## Building an engine
+
+```csharp
+await using var engine = new AudioEngineBuilder()
+    .UseMiniaudio()
+    .UseFFmpeg()
+    .WithFormat(new AudioFormat(48000, 2))                                   // the default
+    .WithRing(TimeSpan.FromMilliseconds(500), TimeSpan.FromMilliseconds(100)) // the default
+    .WithPeriod(512)                                                          // the default
+    .Build();
+```
+
+The **format** is fixed for the engine's life. Every source is converted to it and every processor sees it. For ring and
+period, see [[Dropouts and Latency]].
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `OpenAsync(source)` | Closes what is open, opens the source and stays `Stopped` at the start |
+| `PlayAsync()` | Plays from where it is; from the start if the source had ended |
+| `PauseAsync()` | Fades out and holds the position |
+| `StopAsync()` | Stops and rewinds. A source that cannot seek is closed instead |
+| `SeekAsync(position)` | Moves there and carries on in the same state; after `Ended` it becomes `Paused` |
+| `CloseAsync()` | Releases the source and stops the device |
+| `DisposeAsync()` | Closes, stops the engine's threads and releases the backends and processors |
+
+Commands run one at a time, in the order you call them. Asking for what already is (play while playing) does nothing.
+A command that makes no sense (play with nothing open) throws `InvalidOperationException`.
+
+If `OpenAsync` fails, the engine stays `Closed` and throws what the decoder threw: `FileNotFoundException`,
+`IOException` for a file it cannot read, `NotSupportedException` for a stream.
+
+## States
+
+```
+Closed ──open──▶ Stopped ──play──▶ Playing ◀──play/pause──▶ Paused
+                                      │
+                                      └──end of source──▶ Ended
+any open state ──failure──▶ Faulted   (leave it with OpenAsync or CloseAsync)
+```
+
+## Events
+
+`StateChanged`, `Ended`, `Error` and `DeviceChanged` are raised one after another on a thread of the engine's own. A handler may call
+the engine, and an exception it throws is ignored. **In a UI application, switch to the UI thread yourself.**
+
+`Error` means either that playback failed (the state is then `Faulted`) or that something went wrong which did not stop
+it, such as a processor that threw. Check `State` to tell them apart.
+
+```csharp
+engine.Error += (_, e) =>
+{
+    if (engine.State == AudioEngineState.Faulted)
+        Console.WriteLine($"Playback failed: {e.Exception.Message}");
+    else
+        Console.WriteLine($"Still playing, but: {e.Exception.Message}");
+};
+```
+
+## Position and duration
+
+| Property | Meaning |
+|---|---|
+| `Position` | Where the listener is. An estimate: the device's own delay is not measured. Use this for the UI |
+| `RenderedPosition` | The audio last handed to the processors, ahead of what is heard |
+| `DecodedPosition` | How far the decoder has read |
+| `Duration` | The source's length, or `null` when unknown. For some files an estimate (see [[Formats]]) |
+
+There is no position event: poll `Position` at the rate your UI needs.
+
+`SourceInfo` describes the file itself, not what the engine plays: codec, sample rate, channels, bit depth (lossless
+only) and bit rate. `CanSeek` says whether `SeekAsync` will work.
+
+## Volume
+
+`engine.Volume` is a linear factor: 1 leaves the audio as it is, 0 is silence, above 1 boosts. It may be set at any
+time, from any thread, and changes over 5 ms.
+
+After your processors and the volume comes a safety stage that is always on: invalid samples (NaN, infinity) become
+silence, and a limiter keeps peaks under full scale. Audio already under it passes unchanged, delayed by 5 ms.
+
+## Output devices
+
+The device is chosen when the engine is built. To list devices, create the backend yourself:
+
+```csharp
+var output = MiniaudioOutputBackend.Create();
+foreach (var device in output.GetDevices())
+    Console.WriteLine($"{device.Name}{(device.IsDefault ? " (default)" : "")}: {device.Id}");
+
+var chosen = output.GetDevices()[0];
+await using var engine = new AudioEngineBuilder()
+    .UseOutput(output, chosen.Id)   // the engine now owns the backend
+    .UseFFmpeg()
+    .Build();
+```
+
+An id stays the same for the same device across runs, so it can be saved. A saved device may be gone next time:
+`Build` then throws `AudioBackendException`, and passing no id uses the system default.
+
+### When the output changes
+
+Playback carries on, in the same state and at the same position, when:
+
+- the system moves the stream (you change the default output, or a tool such as SteelSeries Sonar moves the app);
+- the device stops, for instance because it was unplugged. After a second or so without being asked for audio, the
+  engine opens it again, or the default device if it cannot.
+
+`DeviceChanged` is raised, possibly more than once for one change. After falling back to the default the engine stays
+there; it does not move back by itself. If no device can be opened after several tries, the engine goes to `Faulted`;
+`OpenAsync` tries again.
+
+**Not done yet:** choosing another device on a running engine. Dispose it and build a new one.
