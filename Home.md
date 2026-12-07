@@ -22,10 +22,10 @@ The API may change. Nothing is published as a package, so you use it from source
 
 | Works | Not yet |
 |---|---|
-| Playing files and .NET streams: play, pause, stop, seek, volume | Choosing another output device while running |
-| Processors, callbacks and taps, changed while playing | NuGet packages |
-| Your own decoder as a source | Gapless playback, crossfade |
-| Choosing the output device when the engine is built | Playback speed, equalizer |
+| Playing files and .NET streams: play, pause, stop, seek, volume | NuGet packages |
+| Processors, callbacks and taps, changed while playing | Gapless playback, crossfade |
+| Your own decoder as a source | Playback speed, equalizer |
+| Choosing the output device, also while playing | |
 | Carrying on when the output device changes or is lost | |
 | Diagnostics | |
 

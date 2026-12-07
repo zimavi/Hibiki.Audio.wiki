@@ -113,8 +113,21 @@ Playback carries on, in the same state and at the same position, when:
 - the device stops, for instance because it was unplugged. After a second or so without being asked for audio, the
   engine opens it again, or the default device if it cannot.
 
-`DeviceChanged` is raised, possibly more than once for one change. After falling back to the default the engine stays
-there; it does not move back by itself. If no device can be opened after several tries, the engine goes to `Faulted`;
-`OpenAsync` tries again.
+`DeviceChanged` is raised, possibly more than once for one change. After falling back to the default the engine gives up
+the earlier choice and stays there, even if that device comes back. If no device can be opened after several tries, the
+engine goes to `Faulted`; `OpenAsync` tries again.
 
-**Not done yet:** choosing another device on a running engine. Dispose it and build a new one.
+### Switching while running
+
+```csharp
+var chosen = engine.GetDevices().First(d => d.IsDefault);   // or whichever the user picks
+await engine.SetDeviceAsync(chosen.Id);
+await engine.SetDeviceAsync(null);                          // follow the system default again
+```
+
+Playback carries on in the same state and at the same position, fading out of one device and into the other, with a short
+gap (about 150 ms on the one machine tried). If the device cannot be opened or started, `SetDeviceAsync` throws
+`AudioBackendException` and nothing changes.
+
+`CurrentDevice` gives the name of the device in use, with the id you chose, or an empty id when following the system
+default. It asks the audio system each time, so read it on `DeviceChanged` rather than continually.

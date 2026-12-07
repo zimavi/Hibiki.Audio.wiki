@@ -65,6 +65,7 @@ capture your own if it is slow.
 `IAudioRenderer.Render` on its audio thread to get audio. Register it with `UseOutput`. Two things matter:
 
 - `Stop` and `Dispose` of a device must not return while a callback is still running.
+- `Open` is called while another device is still running, to switch between them, and `GetDevices` from any thread.
 - A started device must keep calling `Render`. The engine takes one that stops for about a second as lost and replaces
   it. Raise `Notified` with `Rerouted` if you move the stream yourself.
 
