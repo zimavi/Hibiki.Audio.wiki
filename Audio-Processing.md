@@ -140,6 +140,28 @@ engine's limiter catches those.
 **Drawing the curve.** `GetResponseDb(frequency, sampleRate)` gives what the bands do at a frequency, without the preamp,
 and `GetPreampDb(sampleRate)` the preamp applied. Use `engine.Format.SampleRate`.
 
+### Reverb
+
+`ReverbProcessor` is newer than 0.1.0-alpha.1: for now it needs a source build.
+
+```csharp
+var reverb = new ReverbProcessor { RoomSize = 0.8f, Wet = 0.2f };
+engine.Pipeline.Register(AudioPipelineStage.Spatial, reverb);
+```
+
+It is Freeverb, with its five controls, each from 0 to 1 and settable from any thread:
+
+| Property | Default | Meaning |
+|---|---|---|
+| `RoomSize` | 0.5 | How long the reverb takes to die away |
+| `Damping` | 0.5 | How quickly the high frequencies die away |
+| `Wet` | 0.1 | Level of the reverb |
+| `Dry` | 1 | Level of the original |
+| `Width` | 1 | How far apart the two sides of the reverb are |
+
+The defaults are a light room over the untouched original. Mono gets a mono reverb; with more than two channels only the
+first two are processed. What is still ringing when the source ends is cut off.
+
 ## Changing several things at once
 
 ```csharp
