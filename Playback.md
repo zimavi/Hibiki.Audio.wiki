@@ -86,6 +86,15 @@ time, from any thread, and changes over 5 ms.
 After your processors and the volume comes a safety stage that is always on: invalid samples (NaN, infinity) become
 silence, and a limiter keeps peaks under full scale. Audio already under it passes unchanged, delayed by 5 ms.
 
+## Speed
+
+Playback speed is newer than 0.1.0-alpha.2: for now it needs a source build.
+
+`engine.Speed` runs from 0.5 to 2, with 1 as recorded. **The pitch moves with it**; keeping the pitch is not there yet.
+It may be set at any time, from any thread, changes over one block and stays set when you open another source.
+
+`Position` and `Duration` stay in the source's own time: at 2x, `Position` moves two seconds every second.
+
 ## Output devices
 
 The device is chosen when the engine is built. To list devices, create the backend yourself:

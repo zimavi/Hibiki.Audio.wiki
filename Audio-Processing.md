@@ -106,8 +106,6 @@ set from any thread. Balance only acts on stereo.
 
 ### Parametric equalizer
 
-`ParametricEqualizer` is newer than 0.1.0-alpha.1: for now it needs a source build.
-
 ```csharp
 var equalizer = new ParametricEqualizer
 {
@@ -141,8 +139,6 @@ engine's limiter catches those.
 and `GetPreampDb(sampleRate)` the preamp applied. Use `engine.Format.SampleRate`.
 
 ### Reverb
-
-`ReverbProcessor` is newer than 0.1.0-alpha.1: for now it needs a source build.
 
 ```csharp
 var reverb = new ReverbProcessor { RoomSize = 0.8f, Wet = 0.2f };
@@ -194,6 +190,9 @@ fade.
 
 `FramePosition` is what to use for anything tied to the song's timeline. It is ahead of what is heard by the safety
 stage and the device buffer.
+
+At a [[speed|Playback]] other than 1, one block covers more or less of the source than its `FrameCount`. Do not work out
+the position by adding up frame counts.
 
 ## Analysis on another thread
 
