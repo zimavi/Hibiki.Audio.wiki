@@ -51,7 +51,8 @@ The rules a decoder has to keep:
 - `Read` returns whole frames. It may return fewer than asked, but 0 only at the end. It may block.
 - `Seek` is exact; `Length` and `Seek` count frames of the engine's format.
 - Throw only when the source is beyond saving: the engine then goes to `Faulted`.
-- All members are called from the engine's decoder thread, never two at once. The engine disposes the decoder.
+- No two members are called at once, but not always from one thread: reading and seeking happen on the engine's decoder
+  thread, while a decoder for `SetNextAsync` is created on another. The engine disposes the decoder.
 
 ## Your own backends
 
@@ -59,7 +60,8 @@ The engine knows its backends only through the interfaces in `Hibiki.Audio.Backe
 
 **Decoder backend** (`IAudioDecoderBackend`): turns a file or stream source into an `IAudioDecoder`. Register it with
 `UseDecoder`. `Open` gets the token given to `OpenAsync`, so stop part-way if you can. A `FromDecoder` factory gets none:
-capture your own if it is slow.
+capture your own if it is slow. For `SetNextAsync`, `Open` runs while an earlier decoder is being read on another
+thread.
 
 **Output backend** (`IAudioOutputBackend`): lists devices and opens an `IAudioOutputDevice`, which calls
 `IAudioRenderer.Render` on its audio thread to get audio. Register it with `UseOutput`. Two things matter:
@@ -77,9 +79,10 @@ The engine can play any readable .NET `Stream`:
 await engine.OpenAsync(AudioSource.FromStream(File.OpenRead("song.flac")));
 ```
 
-- The stream is read from where it is when opened, on the engine's decoder thread. A source made with `FromStream` can
+- The stream is read from where it is when opened, on threads of the engine's own. A source made with `FromStream` can
   be opened once.
-- The engine disposes the stream when done with it, and also when `OpenAsync` fails. `leaveOpen: true` keeps it yours.
+- The engine disposes the stream when done with it, and also when `OpenAsync` or
+  `SetNextAsync` fails. `leaveOpen: true` keeps it yours.
 - A stream that can seek behaves like a file. An MP3 without a Xing or VBRI header, raw AAC and Musepack are read
   through when opened, to find their length: over a network that means fetching all of it first.
 - A stream that cannot seek plays once through: `CanSeek` is false, `StopAsync` closes it and `Duration` may be null.

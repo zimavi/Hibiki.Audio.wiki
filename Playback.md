@@ -1,4 +1,4 @@
-One `AudioEngine` plays one source at a time through one output device.
+One `AudioEngine` plays one source at a time through one output device, and can go on to the next without a gap.
 
 ## Building an engine
 
@@ -24,10 +24,11 @@ period, see [[Dropouts and Latency]].
 | `PauseAsync()` | Fades out and holds the position |
 | `StopAsync()` | Stops and rewinds. A source that cannot seek is closed instead |
 | `SeekAsync(position)` | Moves there and carries on in the same state; after `Ended` it becomes `Paused` |
+| `SetNextAsync(source)` | Sets what follows without a gap; `null` clears it. See [Gapless playback](#gapless-playback) |
 | `CloseAsync()` | Releases the source and stops the device |
 | `DisposeAsync()` | Closes, stops the engine's threads and releases the backends and processors |
 
-Commands run one at a time, in the order you call them. Asking for what already is (play while playing) does nothing.
+Commands run one at a time, in the order you call them (`SetNextAsync` lets others run while it opens). Asking for what already is (play while playing) does nothing.
 A command that makes no sense (play with nothing open) throws `InvalidOperationException`.
 
 If `OpenAsync` fails, the engine stays `Closed` and throws what the decoder threw: `FileNotFoundException`,
@@ -48,7 +49,7 @@ any open state ──failure──▶ Faulted   (leave it with OpenAsync or Clos
 
 ## Events
 
-`StateChanged`, `Ended`, `Error` and `DeviceChanged` are raised one after another on a thread of the engine's own. A handler may call
+`StateChanged`, `Advanced`, `Ended`, `Error` and `DeviceChanged` are raised one after another on a thread of the engine's own. A handler may call
 the engine, and an exception it throws is ignored. **In a UI application, switch to the UI thread yourself.**
 
 `Error` means either that playback failed (the state is then `Faulted`) or that something went wrong which did not stop
@@ -63,6 +64,40 @@ engine.Error += (_, e) =>
         Console.WriteLine($"Still playing, but: {e.Exception.Message}");
 };
 ```
+
+## Gapless playback
+
+*Not in a release yet: this needs a source build.*
+
+Give the engine the next source while the current one plays. Its audio follows on directly, and your processors and
+the device see one stream.
+
+```csharp
+engine.Advanced += async (_, e) =>
+{
+    // e.Source is now playing. Position, Duration and SourceInfo are its own.
+    await engine.SetNextAsync(PickTheOneAfter(e.Source));   // your queue
+};
+
+await engine.OpenAsync(first);
+await engine.SetNextAsync(second);
+await engine.PlayAsync();
+```
+
+- The source is opened during `SetNextAsync`, away from the decoder, so a slow open does not interrupt playback. If it
+  cannot be opened the call throws and what was set before stays.
+- `Advanced` is raised each time playback moves on. `Ended` is raised only when nothing follows.
+- Seeking and `StopAsync` keep the next source. `OpenAsync` and `CloseAsync` drop it, as does `StopAsync` on a source
+  that cannot seek, since it closes it.
+- A later `SetNextAsync` replaces the earlier choice, and cancels one still opening.
+- The engine reads a little ahead of what you hear. In the last fraction of a second the next source can no longer be
+  replaced or cleared: it plays, `Advanced` says which it is, and a replacement follows it.
+- Set after the current source has ended, the new one starts at once, with a gap.
+- If the next source opens but turns out to hold no audio, `Error` is raised and the current one ends as usual.
+
+How clean a join is depends on the files. Raw AAC, WMA and Musepack add or lose samples at the edges (see
+[[Formats]]), and so does an MP3 that does not record what its encoder added. To try it, give the console player several
+files.
 
 ## Position and duration
 

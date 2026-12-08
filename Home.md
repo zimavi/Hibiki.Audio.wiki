@@ -23,7 +23,8 @@ The API may change. Prerelease packages are on NuGet; see [[Getting Started]] to
 
 | Works | Not yet |
 |---|---|
-| Playing files and .NET streams: play, pause, stop, seek, volume | Gapless playback, crossfade |
+| Playing files and .NET streams: play, pause, stop, seek, volume | Crossfade |
+| Gapless playback (source build for now) | |
 | Processors, callbacks and taps, changed while playing | |
 | Parametric equalizer and reverb | |
 | Playback speed, keeping or shifting the pitch | |
