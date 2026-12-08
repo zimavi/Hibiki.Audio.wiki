@@ -52,6 +52,9 @@ any open state ──failure──▶ Faulted   (leave it with OpenAsync or Clos
 `StateChanged`, `Advanced`, `Ended`, `Error` and `DeviceChanged` are raised one after another on a thread of the engine's own. A handler may call
 the engine, and an exception it throws is ignored. **In a UI application, switch to the UI thread yourself.**
 
+Once `DisposeAsync` has begun, no further event is raised (after 0.1.0-alpha.4). A handler that was already awaiting the
+engine then still gets `ObjectDisposedException`.
+
 `Error` means either that playback failed (the state is then `Faulted`) or that something went wrong which did not stop
 it, such as a processor that threw. Check `State` to tell them apart.
 
