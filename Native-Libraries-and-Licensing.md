@@ -3,9 +3,10 @@
 | Library | Made by | From |
 |---|---|---|
 | `hibiki_miniaudio` | `scripts/build-native.ps1` or `.sh` | A small C wrapper over miniaudio 0.11.26 |
+| `hibiki_stretch` | `scripts/build-native.ps1` or `.sh` | A small C wrapper over Signalsmith Stretch |
 | `hibiki_ffmpeg` and FFmpeg's `avutil`, `avcodec`, `avformat`, `swresample` | `scripts/build-ffmpeg.sh` | A C wrapper over FFmpeg 9.0.3 |
 
-They land under `runtimes/<rid>/native`. NuGet distributes the libraries in the two native packages, selecting the
+They land under `runtimes/<rid>/native`. NuGet distributes the libraries in the three native packages, selecting the
 appropriate RID when building or publishing your application. A source build copies the locally built libraries
 through project references. The FFmpeg libraries carry a `-hibiki` suffix to distinguish them from system FFmpeg.
 
@@ -26,6 +27,7 @@ More detail:
 |---|---|
 | Hibiki Audio | Apache-2.0 |
 | miniaudio | MIT No Attribution |
+| Signalsmith Stretch and Linear | MIT: keep their license texts with copies of the library |
 | FFmpeg, as built by the script | LGPL 2.1 or later (no GPL, nonfree or version3 parts) |
 
 **If you distribute an application with these FFmpeg libraries, the LGPL applies to them.** In short, you are expected

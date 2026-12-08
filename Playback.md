@@ -86,14 +86,34 @@ time, from any thread, and changes over 5 ms.
 After your processors and the volume comes a safety stage that is always on: invalid samples (NaN, infinity) become
 silence, and a limiter keeps peaks under full scale. Audio already under it passes unchanged, delayed by 5 ms.
 
-## Speed
+## Speed and pitch
 
-Playback speed is newer than 0.1.0-alpha.2: for now it needs a source build.
-
-`engine.Speed` runs from 0.5 to 2, with 1 as recorded. **The pitch moves with it**; keeping the pitch is not there yet.
-It may be set at any time, from any thread, changes over one block and stays set when you open another source.
+`engine.Speed` runs from 0.5 to 2, with 1 as recorded, and the pitch moves with it. It may be set at any time, from any
+thread, and stays set when you open another source.
 
 `Position` and `Duration` stay in the source's own time: at 2x, `Position` moves two seconds every second.
+
+To keep the pitch, or to shift it on its own, add time stretching (package `Hibiki.Audio.Stretch`, part of
+`Hibiki.Audio.Full`):
+
+```csharp
+using Hibiki.Audio.Stretch;
+
+await using var engine = new AudioEngineBuilder().UseMiniaudio().UseFFmpeg().UseStretch().Build();
+engine.Speed = 1.25;
+engine.KeepPitch = true;  // off by default
+engine.PitchShift = -2;   // semitones, -12 to 12
+```
+
+| Property | Meaning |
+|---|---|
+| `SupportsPitch` | Whether the engine has a time stretcher. Without one, the two below throw `NotSupportedException` |
+| `KeepPitch` | A change of speed leaves the pitch alone |
+| `PitchShift` | Moves the pitch without changing the speed. With `KeepPitch` off it comes on top of what the speed does |
+
+The stretcher only runs when the pitch needs it; otherwise speed is plain resampling. It reads about 60 ms ahead, so
+starts and seeks wait for a little more audio, and a change takes about that long to settle. Stretched audio is
+processed audio: listen for yourself at the speeds you care about.
 
 ## Output devices
 

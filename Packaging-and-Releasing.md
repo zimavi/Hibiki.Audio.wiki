@@ -1,7 +1,7 @@
 ## Which package?
 
 For most applications, use the Full meta-package. It aggregates the default
-decoder and output backend without containing a managed assembly of its own.
+decoder and output backend and time stretching without containing a managed assembly of its own.
 Install it with:
 
 ```bash
@@ -13,12 +13,14 @@ dotnet add package Hibiki.Audio.Full --prerelease
 | Hibiki.Audio | Core engine, DSP and backend contracts; no native dependencies |
 | Hibiki.Audio.Miniaudio | Managed miniaudio output backend |
 | Hibiki.Audio.FFmpeg | Managed FFmpeg decoding backend |
+| Hibiki.Audio.Stretch | Keeping and shifting pitch |
 | Hibiki.Audio.Miniaudio.Native | Platform-specific output libraries |
+| Hibiki.Audio.Stretch.Native | Platform-specific Signalsmith Stretch libraries |
 | Hibiki.Audio.FFmpeg.Native | Platform-specific decoder libraries and corresponding FFmpeg source |
-| Hibiki.Audio.Full | Convenience package bringing both managed backends and their dependencies |
+| Hibiki.Audio.Full | Convenience package bringing both managed backends, time stretching and their dependencies |
 
 The backend packages reference the core and their corresponding native package.
-The Full package transitively resolves all six. If implementing your own
+The Full package transitively resolves all of them. If implementing your own
 output or decoder, select only the packages you need; see
 [[Custom Sources and Backends]].
 
@@ -42,9 +44,9 @@ managed code assemblies.
 
 ## Versions
 
-Four managed packages share the root version.txt. The two native packages
+Five managed packages share the root version.txt. The three native packages
 have independent version.txt files. The first release of each package
-is 0.1.0-alpha.1. A managed-only update can keep the native package versions
+is 0.1.0-alpha.1, except Hibiki.Audio.Stretch, which starts at 0.1.0-alpha.3. A managed-only update can keep the native package versions
 unchanged. Release CI will then download and test the exact published native
 packages rather than publish rebuilt binaries under an existing version.
 

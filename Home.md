@@ -24,9 +24,9 @@ The API may change. Prerelease packages are on NuGet; see [[Getting Started]] to
 | Works | Not yet |
 |---|---|
 | Playing files and .NET streams: play, pause, stop, seek, volume | Gapless playback, crossfade |
-| Processors, callbacks and taps, changed while playing | Keeping the pitch while changing speed |
+| Processors, callbacks and taps, changed while playing | |
 | Parametric equalizer and reverb | |
-| Playback speed, with the pitch following (after 0.1.0-alpha.2) | |
+| Playback speed, keeping or shifting the pitch | |
 | Your own decoder as a source | |
 | Choosing the output device, also while playing | |
 | Carrying on when the output device changes or is lost | |
