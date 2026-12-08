@@ -71,6 +71,10 @@ thread.
 - A started device must keep calling `Render`. The engine takes one that stops for about a second as lost and replaces
   it. Raise `Notified` with `Rerouted` if you move the stream yourself.
 
+**Time stretcher** (`ITimeStretcher`): changes speed and pitch separately. Register it with `UseTimeStretcher`. All
+members but `Configure` and `Dispose` run on the audio thread, so they must not block or allocate. The engine disposes
+it.
+
 ## Streams
 
 The engine can play any readable .NET `Stream`:

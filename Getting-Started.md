@@ -29,7 +29,7 @@ platform's NativeAOT toolchain. If you only use part of Hibiki, see
 They are not in the repository. From the repository folder, on Windows:
 
 ```
-pwsh scripts/build-native.ps1                 # output (miniaudio)
+pwsh scripts/build-native.ps1                 # output (miniaudio) and time stretching
 wsl bash scripts/build-ffmpeg.sh              # decoding (FFmpeg), for Windows and Linux
 ```
 
@@ -59,7 +59,7 @@ The player prints its keys: play/pause, seek, volume, a few crude effects and a 
 
 ## Use it in your application
 
-Use the Full package as above, or, if building from source, reference the two backend projects. They bring the core with them and copy the native libraries to your output folder.
+Use the Full package as above, or, if building from source, reference the backend projects (and `Hibiki.Audio.Stretch` to keep or shift pitch). They bring the core with them and copy the native libraries to your output folder.
 
 ```
 dotnet add reference path/to/Hibiki.Audio/Hibiki.Audio.FFmpeg/Hibiki.Audio.FFmpeg.csproj
