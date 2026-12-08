@@ -67,8 +67,6 @@ engine.Error += (_, e) =>
 
 ## Gapless playback
 
-*Not in a release yet: this needs a source build.*
-
 Give the engine the next source while the current one plays. Its audio follows on directly, and your processors and
 the device see one stream.
 
