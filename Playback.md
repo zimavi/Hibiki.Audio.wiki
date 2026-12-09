@@ -53,7 +53,7 @@ any open state ──failure──▶ Faulted   (leave it with OpenAsync or Clos
 `StateChanged`, `Advanced`, `Ended`, `Error` and `DeviceChanged` are raised one after another on a thread of the engine's own. A handler may call
 the engine, and an exception it throws is ignored. **In a UI application, switch to the UI thread yourself.**
 
-Once `DisposeAsync` has begun, no further event is raised (after 0.1.0-alpha.4). A handler that was already awaiting the
+Once `DisposeAsync` has begun, no further event is raised (since 0.1.0-alpha.5). A handler that was already awaiting the
 engine then still gets `ObjectDisposedException`.
 
 `Error` means either that playback failed (the state is then `Faulted`) or that something went wrong which did not stop
@@ -103,7 +103,7 @@ files.
 
 ## Crossfade
 
-*After 0.1.0-alpha.4.* Pass a length when you set the next source, up to 30 seconds. It fades in over the end of the
+*Since 0.1.0-alpha.5.* Pass a length when you set the next source, up to 30 seconds. It fades in over the end of the
 current one, at equal power so that the loudness holds.
 
 ```csharp
@@ -125,7 +125,7 @@ To try it, give the console player `--crossfade 6` and several files.
 
 ## Gain per source
 
-*After 0.1.0-alpha.4.* `AudioSource.Gain` is a factor on that source's samples, for loudness normalisation such as
+*Since 0.1.0-alpha.5.* `AudioSource.Gain` is a factor on that source's samples, for loudness normalisation such as
 ReplayGain. Each source keeps its own, through a gapless change and during a crossfade, which a processor in the
 pipeline cannot do: there the two are already mixed.
 
@@ -233,5 +233,5 @@ gap (about 150 ms on the one machine tried). If the device cannot be opened or s
 `CurrentDevice` gives the name of the device in use, with the id you chose, or an empty id when following the system
 default. It asks the audio system each time, so read it on `DeviceChanged` rather than continually.
 
-`DeviceFormat` (after 0.1.0-alpha.4) gives the rate and channels the device itself runs at. These can differ from the
+`DeviceFormat` (since 0.1.0-alpha.5) gives the rate and channels the device itself runs at. These can differ from the
 engine's `Format`; the audio system converts. Read it on `DeviceChanged` too.
