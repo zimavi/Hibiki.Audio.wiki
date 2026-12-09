@@ -25,6 +25,7 @@ period, see [[Dropouts and Latency]].
 | `StopAsync()` | Stops and rewinds. A source that cannot seek is closed instead |
 | `SeekAsync(position)` | Moves there and carries on in the same state; after `Ended` it becomes `Paused` |
 | `SetNextAsync(source)` | Sets what follows without a gap; `null` clears it. See [Gapless playback](#gapless-playback) |
+| `SetNextAsync(source, crossfade)` | The same, fading from one into the other. See [Crossfade](#crossfade) |
 | `CloseAsync()` | Releases the source and stops the device |
 | `DisposeAsync()` | Closes, stops the engine's threads and releases the backends and processors |
 
@@ -99,6 +100,41 @@ await engine.PlayAsync();
 How clean a join is depends on the files. Raw AAC, WMA and Musepack add or lose samples at the edges (see
 [[Formats]]), and so does an MP3 that does not record what its encoder added. To try it, give the console player several
 files.
+
+## Crossfade
+
+*After 0.1.0-alpha.4.* Pass a length when you set the next source, up to 30 seconds. It fades in over the end of the
+current one, at equal power so that the loudness holds.
+
+```csharp
+await engine.SetNextAsync(next, TimeSpan.FromSeconds(6));
+await engine.SetNextAsync(next);                            // no fade: gapless
+```
+
+- The length belongs to that one change, so you can keep a live album gapless and fade elsewhere.
+- `Advanced` is raised, and `Position` and `Duration` turn to the new source, **as the fade begins**. A seek from then
+  on goes to the new source and drops the rest of the old one.
+- The fade is never longer than half of either source.
+- The current source must be seekable and say its length. Otherwise the next one follows without a gap.
+- The engine reads ahead by its ring (500 ms by default). Set the next source earlier than that before the fade is due;
+  later the fade is shorter, or there is none.
+- The length is in source time, so a fade passes faster at a higher `Speed`.
+- Only changes to a source set this way fade. `OpenAsync`, as for a skip, does not.
+
+To try it, give the console player `--crossfade 6` and several files.
+
+## Gain per source
+
+*After 0.1.0-alpha.4.* `AudioSource.Gain` is a factor on that source's samples, for loudness normalisation such as
+ReplayGain. Each source keeps its own, through a gapless change and during a crossfade, which a processor in the
+pipeline cannot do: there the two are already mixed.
+
+```csharp
+var source = AudioSource.FromFile(path);
+source.Gain = 0.7f;                                         // 1 is unchanged; above 1 the limiter takes the peaks
+```
+
+It is applied as the source is decoded, so a change during playback is heard about the length of the ring later.
 
 ## Position and duration
 
