@@ -196,3 +196,6 @@ gap (about 150 ms on the one machine tried). If the device cannot be opened or s
 
 `CurrentDevice` gives the name of the device in use, with the id you chose, or an empty id when following the system
 default. It asks the audio system each time, so read it on `DeviceChanged` rather than continually.
+
+`DeviceFormat` (after 0.1.0-alpha.4) gives the rate and channels the device itself runs at. These can differ from the
+engine's `Format`; the audio system converts. Read it on `DeviceChanged` too.
