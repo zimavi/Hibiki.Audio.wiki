@@ -96,6 +96,11 @@ processor:
 Code the silent block does not reach, such as a branch for loud samples only, is still compiled when it first runs.
 Callbacks and taps are not warmed up: they have no `Reset`.
 
+**Latency.** A processor that delays the sound (a lookahead, a linear-phase filter) says by how much in `LatencyFrames`, which the
+engine reads once after `Prepare` (the default is 0). The engine adds up the processors in the chain and takes the sum off
+`Position`, together with the limiter's and the device's delay, so the position is that of what is heard. A processor that was
+removed or has thrown no longer counts. The tail still inside a processor when a source ends is not played out.
+
 To change a parameter while playing, set a property that `Process` reads (a `volatile float`, for instance) and ramp
 towards it inside the block, so that it does not click.
 
